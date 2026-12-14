@@ -68,8 +68,9 @@ Intel paketleri, GPUI’nin kullanmakta olduğu AccessKit macOS 0.26.3’e
 uygular. VoiceOver veya sistemin Touch Bar ayarlarını kapatmak gerekmez.
 Kapanış regresyon testi Intel macOS için derlendi; fiziksel Mac’te çalıştırılmadı.
 
-Intel paketini güncellemek için [bu deponun Releases sayfasını](https://github.com/SonerOzturk/rusty-teams-ventura/releases)
-kullanın ve macOS sürümünüze uygun ZIP’i seçin.
+Güncel Intel sürümü, Monterey 12.3 ve Ventura için **tek ZIP** olarak sunulur.
+[Bu deponun Releases sayfasındaki](https://github.com/SonerOzturk/rusty-teams-ventura/releases)
+`macOS-12.3-plus` paketini indirin. Eski sürümlerin ayrı ZIP’leri arşiv amaçlı durur.
 
 ## Microsoft Copilot’u kapatma
 
