@@ -443,7 +443,7 @@ mod tests {
     }
 
     #[test]
-    fn locale_files_share_placeholders_and_german_is_complete() {
+    fn locale_files_share_placeholders_and_german_and_turkish_are_complete() {
         let catalogs = catalogs();
         let english = &catalogs["en"];
         for (code, keys) in &catalogs {
@@ -455,12 +455,12 @@ mod tests {
                 .filter(|key| !english.contains_key(*key))
                 .collect();
             assert!(extra.is_empty(), "{code} has unknown keys: {extra:?}");
-            if code == "de" {
+            if matches!(code.as_str(), "de" | "tr") {
                 let missing: Vec<_> = english
                     .keys()
                     .filter(|key| !keys.contains_key(*key))
                     .collect();
-                assert!(missing.is_empty(), "de is missing keys: {missing:?}");
+                assert!(missing.is_empty(), "{code} is missing keys: {missing:?}");
             }
             if code == "de" || code.starts_with("de-") {
                 let sharp_s: Vec<_> = keys
@@ -508,6 +508,8 @@ mod tests {
         assert_eq!(shipped, files);
         assert_eq!(native_name("en"), "English");
         assert_eq!(native_name("de"), "Deutsch");
+        assert_eq!(native_name("tr"), "Türkçe");
+        assert_eq!(match_os_locale("tr-TR", available_locales()), "tr");
         assert_eq!(display_name("fr", "English", "English"), "fr");
         assert_eq!(display_name("fr", "Français", "English"), "Français");
         assert_eq!(display_name("en", "English", "English"), "English");

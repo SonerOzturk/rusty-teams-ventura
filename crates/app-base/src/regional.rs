@@ -37,12 +37,13 @@ pub enum Region {
     Spain,
     Sweden,
     Switzerland,
+    Turkey,
     UnitedKingdom,
     UnitedStates,
 }
 
 impl Region {
-    pub const ALL: [Region; 21] = [
+    pub const ALL: [Region; 22] = [
         Region::Australia,
         Region::Austria,
         Region::Brazil,
@@ -62,6 +63,7 @@ impl Region {
         Region::Spain,
         Region::Sweden,
         Region::Switzerland,
+        Region::Turkey,
         Region::UnitedKingdom,
         Region::UnitedStates,
     ];
@@ -88,6 +90,7 @@ impl Region {
             Region::Spain => "ES",
             Region::Sweden => "SE",
             Region::Switzerland => "CH",
+            Region::Turkey => "TR",
             Region::UnitedKingdom => "GB",
             Region::UnitedStates => "US",
         }
@@ -115,6 +118,7 @@ impl Region {
             Region::Spain => "es-ES",
             Region::Sweden => "sv-SE",
             Region::Switzerland => "de-CH",
+            Region::Turkey => "tr-TR",
             Region::UnitedKingdom => "en-GB",
             Region::UnitedStates => "en-US",
         }

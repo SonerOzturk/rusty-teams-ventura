@@ -866,6 +866,7 @@ regional:
     pl: Polen
     se: Schweden
     us: Vereinigte Staaten
+    tr: "Türkei"
 text_viewer:
   too_large: "Diese Datei ist zu gross für die Vorschau (über %{size})."
   download: Herunterladen
@@ -962,3 +963,16 @@ typing:
   tooltip_one: "%{name} schreibt"
   tooltip_two: "%{first} und %{second} schreiben"
   tooltip_many: Schreiben gerade
+
+venturaui:
+  choose_chat: "Chat oder Kanal auswählen"
+  older_loading: "Ältere Nachrichten werden geladen"
+  newer_loading: "Neuere Nachrichten werden geladen"
+  start_of_chat: "Dies ist der Beginn des Gesprächs"
+  empty_channel: "In diesem Kanal gibt es noch keine Beiträge"
+  forwarded: "Weitergeleitet"
+  edited: "Bearbeitet"
+  forward: "Weiterleiten"
+  remove_from_section: "Aus Abschnitt entfernen"
+  back_call: "Zurückrufen"
+  remove_speed_dial: "Aus der Kurzwahl entfernen"

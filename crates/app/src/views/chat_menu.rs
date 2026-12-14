@@ -131,7 +131,7 @@ pub(crate) fn chat_menu(
         let remove_state = context.state.clone();
         let remove_id = target.id.clone();
         popup = popup.item(
-            PopupMenuItem::new("Remove from section")
+            PopupMenuItem::new(app_base::ui_locale::tr("venturaui.remove_from_section"))
                 .icon(menu_icon(IconName::FolderMinus))
                 .on_click(move |_, _, cx| {
                     remove_state.update(cx, |state, cx| state.move_chat(&remove_id, None, cx));
@@ -191,7 +191,7 @@ pub(crate) fn chat_menu(
     let (link_state, link_id) = (context.state.clone(), target.id.clone());
     popup = popup
         .item(
-            PopupMenuItem::new("Copy link")
+            PopupMenuItem::new(app_base::ui_locale::tr("settings.calendar.copy_link"))
                 .icon(menu_icon(IconName::Link))
                 .on_click(move |_, _, cx| {
                     cx.write_to_clipboard(ClipboardItem::new_string(chat_link(&link_id)));

@@ -232,7 +232,7 @@ impl ActivityPanel {
                             .text_size(px(16.))
                             .font_weight(FontWeight::BOLD)
                             .text_color(theme::text())
-                            .child("Activity"),
+                            .child(app_base::ui_locale::tr("rail.activity")),
                     )
                     .child(
                         div()
@@ -246,7 +246,7 @@ impl ActivityPanel {
                             .text_size(px(12.))
                             .text_color(theme::accent_text())
                             .hover(|button| button.bg(theme::surface_raised()))
-                            .child("Mark all as read")
+                            .child(app_base::ui_locale::tr("sidebar.mark_all_read"))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.activity
                                     .update(cx, |activity, cx| activity.mark_all_read(cx));

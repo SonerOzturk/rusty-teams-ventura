@@ -1112,7 +1112,7 @@ fn chip<T: 'static>(
                     .text_color(theme::accent_text())
                     .cursor_pointer()
                     .hover(|button| button.underline())
-                    .child("Retry")
+                    .child(app_base::ui_locale::tr("common.retry"))
                     .on_click(cx.listener(move |this, _, window, cx| retry(this, id, window, cx))),
             )
         })

@@ -674,7 +674,7 @@ impl ProfileCard {
                     .cursor_pointer()
                     .underline()
                     .text_color(theme::red_tint())
-                    .child("Retry")
+                    .child(app_base::ui_locale::tr("common.retry"))
                     .on_click(cx.listener(|this, _, _, cx| {
                         let id = this.user_id.clone();
                         this.app

@@ -13,6 +13,15 @@ Download the Intel ZIP from the Ventura release. Unzip it, then move `Rusty Team
 open -n -a "/Applications/Rusty Teams.app" --args --demo
 ```
 
+## Türkçe arayüz
+
+Yeni paketi mevcut `Rusty Teams.app` kopyasının yerine koyun. Ayarlar
+(**⌘+,**) → **Appearance and accessibility → Language → Türkçe**.
+Mac’in dili Türkçeyse **Follow system** da Türkçeyi seçer.
+Türkçe tarih ve sayı biçimleri için **Bölge → Türkiye** seçilebilir.
+Paket aynı uygulama kimliğini kullanır; mevcut tarayıcı seçimini ve
+oturum dosyalarını değiştiren bir kurulum adımı yoktur.
+
 ## Source changes
 
 The Ventura path disables the macOS 14-only native picker in both the Rust and C++ layers, adds the Intel Mach-O target and adjusts GPUI's shader build to honor Cargo's target, not its host. To package using an appropriately recent macOS SDK and Xcode tools, the native entry point is:

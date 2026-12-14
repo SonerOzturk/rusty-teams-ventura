@@ -262,7 +262,7 @@ impl MenuActions {
         if right_click {
             if let Some(reply) = self.reply.clone() {
                 popup = popup.item(
-                    PopupMenuItem::new("Reply")
+                    PopupMenuItem::new(app_base::ui_locale::tr("notify.reply"))
                         .icon(IconName::Reply)
                         .on_click(move |_, window, cx| reply(window, cx)),
                 );

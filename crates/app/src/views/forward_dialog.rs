@@ -392,7 +392,7 @@ impl ForwardDialog {
             .when(self.sending, |button| {
                 button.child(icon(IconName::Loader, 14., theme::on_accent()))
             })
-            .child("Forward");
+            .child(app_base::ui_locale::tr("venturaui.forward"));
         if enabled {
             button
                 .cursor_pointer()

@@ -866,6 +866,7 @@ regional:
     pl: Poland
     se: Sweden
     us: United States
+    tr: "Türkiye"
 text_viewer:
   too_large: "This file is too large to preview (over %{size})."
   download: Download
@@ -962,3 +963,16 @@ typing:
   tooltip_one: "%{name} is typing"
   tooltip_two: "%{first} and %{second} are typing"
   tooltip_many: Typing
+
+venturaui:
+  choose_chat: "Select a chat or channel"
+  older_loading: "Loading older messages"
+  newer_loading: "Loading newer messages"
+  start_of_chat: "This is the beginning of the conversation"
+  empty_channel: "No posts in this channel yet"
+  forwarded: "Forwarded"
+  edited: "Edited"
+  forward: "Forward"
+  remove_from_section: "Remove from section"
+  back_call: "Call back"
+  remove_speed_dial: "Remove from speed dial"
