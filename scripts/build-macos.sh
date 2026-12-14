@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build a macOS binary from a crate. Needs Xcode Command Line Tools.
-# Optional: MACOS_ARCH=x86_64 MACOSX_DEPLOYMENT_TARGET=13.0 for Intel Ventura.
+# Optional: MACOS_ARCH=x86_64 MACOSX_DEPLOYMENT_TARGET=13.0 for Intel Ventura
+# or MACOSX_DEPLOYMENT_TARGET=12.3 for Intel Monterey.
 # Wraps it in a .app bundle (icon, Info.plist) and zips that for distribution.
 # The published artifact is the `.app` zip. There is no in-app Mach-O swap.
 #
@@ -33,12 +34,15 @@ case "$deploymentTarget" in
   *) deploymentTarget="$deploymentTarget.0" ;;
 esac
 deploymentMajor="${deploymentTarget%%.*}"
-if [ "$deploymentMajor" -lt 13 ]; then
-  echo "error: minimum supported deployment target is macOS 13.0" >&2; exit 1
+deploymentMinorPatch="${deploymentTarget#*.}"
+deploymentMinor="${deploymentMinorPatch%%.*}"
+if [ "$deploymentMajor" -lt 12 ] || { [ "$deploymentMajor" -eq 12 ] && [ "$deploymentMinor" -lt 3 ]; }; then
+  echo "error: minimum supported deployment target is macOS 12.3" >&2; exit 1
 fi
 bundleZip="teams-macos.zip"
 if [ "$arch" = x86_64 ]; then
   bundleZip="teams-macos-intel.zip"
+  if [ "$deploymentMajor" -eq 12 ]; then bundleZip="teams-macos-intel-monterey.zip"; fi
 fi
 export MACOSX_DEPLOYMENT_TARGET="$deploymentTarget"
 export PATH="$HOME/.cargo/bin:$PATH"

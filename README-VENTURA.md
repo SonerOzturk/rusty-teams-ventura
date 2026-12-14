@@ -31,3 +31,20 @@ MACOS_ARCH=x86_64 MACOSX_DEPLOYMENT_TARGET=13.0 scripts/build-macos.sh crates/ap
 ```
 
 The distributed candidate was prepared using a Linux cross-build with Rust 1.100.1, a macOS 13.3 SDK baseline, and newer C++ headers and weak ScreenCaptureKit linker definitions. It does not distribute any Apple SDK files.
+
+## Intel macOS Monterey
+
+Use the **Monterey** package, not the Ventura package. Its minimum OS is
+macOS 12.3 (ScreenCaptureKit is present from 12.3). Both packages include the
+Turkish language option and use the same app identifier.
+
+For a native Intel build with an appropriate SDK:
+```sh
+MACOS_ARCH=x86_64 MACOSX_DEPLOYMENT_TARGET=12.3 scripts/build-macos.sh crates/app teams
+```
+
+The Monterey candidate must still be tried on a Monterey Mac. The current
+Opera 142 Mac package declares macOS 13.0 as its minimum. A current, maintained
+[Firefox release supporting Intel and Monterey](https://www.firefox.com/en-US/firefox/160.0.1/system-requirements/)
+is an option for the sign-in browser; Rusty Teams login via Firefox on
+Monterey has not been verified.
