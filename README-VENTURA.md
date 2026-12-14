@@ -1,0 +1,24 @@
+# Rusty Teams for Intel macOS Ventura
+
+This is an unofficial compatibility build of [Rusty Teams](https://github.com/danieldaeschle/rusty-teams), based on 0.9.0 (upstream commit `25e5d9f5a0a94a611f2700abd77c55b4d7dbe062`). It is not a Microsoft product. No login, authorization, or platform-security logic has been modified.
+
+- Architecture: Intel `x86_64`. Target: macOS Ventura 13.7.8.
+- Ventura uses the application's existing screen/window list instead of the Sonoma system picker.
+- The build is ad-hoc signed, not notarized by Apple.
+- Compilation and executable checks do not substitute for on-device testing. Login, camera, microphone, and sharing have not been verified on a Ventura Mac.
+
+Download the Intel ZIP from the Ventura release. Unzip it, then move `Rusty Teams.app` to Applications. To try the interface without signing in:
+
+```sh
+open -n -a "/Applications/Rusty Teams.app" --args --demo
+```
+
+## Source changes
+
+The Ventura path disables the macOS 14-only native picker in both the Rust and C++ layers, adds the Intel Mach-O target and adjusts GPUI's shader build to honor Cargo's target, not its host. To package using an appropriately recent macOS SDK and Xcode tools, the native entry point is:
+
+```sh
+MACOS_ARCH=x86_64 MACOSX_DEPLOYMENT_TARGET=13.0 scripts/build-macos.sh crates/app teams
+```
+
+The distributed candidate was prepared using a Linux cross-build with Rust 1.100.1, a macOS 13.3 SDK baseline, and newer C++ headers and weak ScreenCaptureKit linker definitions. It does not distribute any Apple SDK files.

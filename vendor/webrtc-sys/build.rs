@@ -343,28 +343,37 @@ fn main() {
                 .flag("-std=c++20")
                 .flag("-Wno-nullability-completeness");
 
-            let mut sck_builder = cc::Build::new();
-            sck_builder
-                .cpp(true)
-                .file("src/sck_window_capturer.mm")
-                .includes(&[
-                    path::PathBuf::from("./include"),
-                    webrtc_include.clone(),
-                    webrtc_include.join("third_party/abseil-cpp/"),
-                    webrtc_include.join("third_party/libyuv/include/"),
-                    webrtc_include.join("third_party/libc++/"),
-                    webrtc_include.join("sdk/objc"),
-                    webrtc_include.join("sdk/objc/base"),
-                ])
-                .flag(format!("-isysroot{}", sysroot))
-                .flag("-stdlib=libc++")
-                .flag("-std=c++20")
-                .flag("-fobjc-arc")
-                .flag("-Wno-nullability-completeness");
-            for (key, value) in webrtc_sys_build::webrtc_defines() {
-                sck_builder.define(key.as_str(), value.as_deref());
+            println!("cargo:rerun-if-env-changed=MACOSX_DEPLOYMENT_TARGET");
+            let legacy = env::var("MACOSX_DEPLOYMENT_TARGET")
+                .ok()
+                .and_then(|value| value.split('.').next()?.parse::<u32>().ok())
+                .is_some_and(|major| major < 14);
+            if legacy {
+                builder.define("RUSTY_TEAMS_LEGACY_MAC_CAPTURE", None);
+            } else {
+                let mut sck_builder = cc::Build::new();
+                sck_builder
+                    .cpp(true)
+                    .file("src/sck_window_capturer.mm")
+                    .includes(&[
+                        path::PathBuf::from("./include"),
+                        webrtc_include.clone(),
+                        webrtc_include.join("third_party/abseil-cpp/"),
+                        webrtc_include.join("third_party/libyuv/include/"),
+                        webrtc_include.join("third_party/libc++/"),
+                        webrtc_include.join("sdk/objc"),
+                        webrtc_include.join("sdk/objc/base"),
+                    ])
+                    .flag(format!("-isysroot{}", sysroot))
+                    .flag("-stdlib=libc++")
+                    .flag("-std=c++20")
+                    .flag("-fobjc-arc")
+                    .flag("-Wno-nullability-completeness");
+                for (key, value) in webrtc_sys_build::webrtc_defines() {
+                    sck_builder.define(key.as_str(), value.as_deref());
+                }
+                sck_builder.warnings(false).compile("webrtcsys-sck-window");
             }
-            sck_builder.warnings(false).compile("webrtcsys-sck-window");
         }
         "ios" => {
             println!("cargo:rustc-link-lib=framework=Foundation");
@@ -471,7 +480,13 @@ fn configure_darwin_sysroot(builder: &mut cc::Build) -> String {
         _ => panic!("Unsupported target_os: {}", target_os),
     };
 
-    println!("cargo:rustc-link-lib={}", clang_rt);
+    // Darwin's linker normally gets compiler-rt from Apple Clang. When using
+    // a Linux host, fall back to the Rust target's compiler builtins.
+    println!("cargo:rerun-if-env-changed=RUSTY_TEAMS_CROSS_DARWIN");
+    let cross = env::var_os("RUSTY_TEAMS_CROSS_DARWIN").is_some() && target_os == "mac";
+    if !cross {
+        println!("cargo:rustc-link-lib={}", clang_rt);
+    }
     println!("cargo:rustc-link-arg=-ObjC");
 
     let sysroot = Command::new("xcrun").args(["--sdk", sdk, "--show-sdk-path"]).output().unwrap();
@@ -479,6 +494,10 @@ fn configure_darwin_sysroot(builder: &mut cc::Build) -> String {
     let sysroot = String::from_utf8_lossy(&sysroot.stdout);
     let sysroot = sysroot.trim().to_owned();
 
+    if cross {
+        builder.flag(format!("-isysroot{}", sysroot).as_str());
+        return sysroot;
+    }
     let search_dirs = Command::new("cc").arg("--print-search-dirs").output().unwrap();
 
     let search_dirs = String::from_utf8_lossy(&search_dirs.stdout);

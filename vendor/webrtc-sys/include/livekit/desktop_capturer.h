@@ -20,7 +20,7 @@
 
 #include "modules/desktop_capture/desktop_capturer.h"
 #include "rust/cxx.h"
-#if defined(WEBRTC_MAC) && !defined(WEBRTC_IOS)
+#if defined(WEBRTC_MAC) && !defined(WEBRTC_IOS) && !defined(RUSTY_TEAMS_LEGACY_MAC_CAPTURE)
 #include "livekit/sck_window_capturer.h"
 #endif
 
@@ -39,7 +39,7 @@ namespace livekit_ffi {
 class DesktopCapturer : public webrtc::DesktopCapturer::Callback,
                         public webrtc::DelegatedSourceListController::Observer {
  public:
-#if defined(WEBRTC_MAC) && !defined(WEBRTC_IOS)
+#if defined(WEBRTC_MAC) && !defined(WEBRTC_IOS) && !defined(RUSTY_TEAMS_LEGACY_MAC_CAPTURE)
   explicit DesktopCapturer(std::unique_ptr<webrtc::DesktopCapturer> capturer,
                            SckWindowCapturer* sck_window_capturer = nullptr)
       : capturer(std::move(capturer)),
@@ -73,7 +73,7 @@ class DesktopCapturer : public webrtc::DesktopCapturer::Callback,
   webrtc::DelegatedSourceListController* picker_controller() const;
 
   std::unique_ptr<webrtc::DesktopCapturer> capturer;
-#if defined(WEBRTC_MAC) && !defined(WEBRTC_IOS)
+#if defined(WEBRTC_MAC) && !defined(WEBRTC_IOS) && !defined(RUSTY_TEAMS_LEGACY_MAC_CAPTURE)
   SckWindowCapturer* sck_window_capturer = nullptr;
 #endif
   std::optional<rust::Box<DesktopCapturerCallbackWrapper>> callback;

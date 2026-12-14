@@ -401,6 +401,10 @@ pub enum SharePicker {
 }
 
 pub fn share_picker_for(wayland_display: Option<&str>) -> SharePicker {
+    if cfg!(rusty_ventura_capture) {
+        // Ventura does not have the Sonoma system picker. Use our source list.
+        return SharePicker::List;
+    }
     share_picker_for_host(cfg!(target_os = "macos"), wayland_display)
 }
 
@@ -854,7 +858,13 @@ mod portal_share_tests {
     }
 }
 
-#[cfg(all(test, target_os = "macos"))]
+#[cfg(all(test, rusty_ventura_capture))]
+#[test]
+fn ventura_uses_the_source_list() {
+    assert_eq!(share_picker_for(None), SharePicker::List);
+}
+
+#[cfg(all(test, target_os = "macos", not(rusty_ventura_capture)))]
 mod macos_window_capturer_tests {
     use super::{ShareKind, capturer};
 

@@ -1,6 +1,17 @@
 use std::io::Write as _;
 
 fn main() {
+    println!("cargo::rustc-check-cfg=cfg(rusty_ventura_capture)");
+    println!("cargo::rerun-if-env-changed=MACOSX_DEPLOYMENT_TARGET");
+    let macos = std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("macos");
+    let legacy = std::env::var("MACOSX_DEPLOYMENT_TARGET")
+        .ok()
+        .and_then(|value| value.split('.').next()?.parse::<u32>().ok())
+        .is_some_and(|major| major < 14);
+    if macos && legacy {
+        println!("cargo::rustc-cfg=rusty_ventura_capture");
+    }
+
     println!("cargo::rustc-check-cfg=cfg(embedded_onnxruntime)");
     println!("cargo::rerun-if-env-changed=CALLING_ONNXRUNTIME_DLL");
     let windows = std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows");

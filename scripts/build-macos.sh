@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Build an Apple Silicon (arm64) macOS binary from a crate. Needs Xcode CLT only.
+# Build a macOS binary from a crate. Needs Xcode Command Line Tools.
+# Optional: MACOS_ARCH=x86_64 MACOSX_DEPLOYMENT_TARGET=13.0 for Intel Ventura.
 # Wraps it in a .app bundle (icon, Info.plist) and zips that for distribution.
 # The published artifact is the `.app` zip. There is no in-app Mach-O swap.
 #
@@ -14,27 +15,38 @@ repoRoot="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 crateDir="$(realpath "${1:-$repoRoot/crates/app}")"
 binaryName="${2:-}"
 export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$repoRoot/target}"
-# Keep in sync with .cargo/config.toml. macOS 14 is the minimum: screen and
-# window sharing use SCContentSharingPicker. Info.plist's LSMinimumSystemVersion uses it.
+# Keep the default in sync with .cargo/config.toml. The Ventura build uses
+# the in-app screen/window list rather than SCContentSharingPicker.
 deploymentTarget="${MACOSX_DEPLOYMENT_TARGET:-14.0}"
+arch="${MACOS_ARCH:-arm64}"
+case "$arch" in
+  arm64|aarch64) arch=arm64; target="aarch64-apple-darwin" ;;
+  x86_64) target="x86_64-apple-darwin" ;;
+  *) echo "error: unsupported MACOS_ARCH=$arch" >&2; exit 1 ;;
+esac
+if ! [[ "$deploymentTarget" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+  echo "error: invalid deployment target $deploymentTarget" >&2; exit 1
+fi
 case "$deploymentTarget" in
-  *.*.*) deploymentTarget="${deploymentTarget%.0}" ;;
+  *.*.0) deploymentTarget="${deploymentTarget%.0}" ;;
   *.*) ;;
   *) deploymentTarget="$deploymentTarget.0" ;;
 esac
 deploymentMajor="${deploymentTarget%%.*}"
-if ! [[ "$deploymentMajor" =~ ^[0-9]+$ ]] || [ "$deploymentMajor" -lt 14 ]; then
-  echo "error: MACOSX_DEPLOYMENT_TARGET=$deploymentTarget, the app needs macOS 14.0 or later" >&2
-  exit 1
+if [ "$deploymentMajor" -lt 13 ]; then
+  echo "error: minimum supported deployment target is macOS 13.0" >&2; exit 1
+fi
+bundleZip="teams-macos.zip"
+if [ "$arch" = x86_64 ]; then
+  bundleZip="teams-macos-intel.zip"
 fi
 export MACOSX_DEPLOYMENT_TARGET="$deploymentTarget"
 export PATH="$HOME/.cargo/bin:$PATH"
 entitlements="$repoRoot/scripts/macos/RustyTeams.entitlements"
-target="aarch64-apple-darwin"
 
 rustup target add "$target" >/dev/null
 
-buildArguments=(build --release)
+buildArguments=(build --release --locked)
 slicePathInTarget="release"
 if [ -n "$binaryName" ] && [ -f "$crateDir/examples/$binaryName.rs" ]; then
   buildArguments+=(--example "$binaryName")
@@ -55,9 +67,9 @@ else
   output="${candidates[0]}"
 fi
 
-minos="$(vtool -arch arm64 -show-build "$output" | awk '$1 == "minos" { print $2 }')"
+minos="$(vtool -arch "$arch" -show-build "$output" | awk '$1 == "minos" { print $2 }')"
 if [ "$minos" != "$MACOSX_DEPLOYMENT_TARGET" ]; then
-  echo "error: arm64 binary targets macOS ${minos:-unknown}, expected $MACOSX_DEPLOYMENT_TARGET" >&2
+  echo "error: $arch binary targets macOS ${minos:-unknown}, expected $MACOSX_DEPLOYMENT_TARGET" >&2
   exit 1
 fi
 
@@ -143,18 +155,18 @@ else
 fi
 
 # ditto keeps the bundle intact (plain zip would not); the result is the .app release asset.
-ditto -c -k --keepParent "$app" "$outputDirectory/teams-macos.zip"
+ditto -c -k --keepParent "$app" "$outputDirectory/$bundleZip"
 
 if [ -n "${MACOS_CODESIGN_IDENTITY:-}" ] && [ -n "${MACOS_NOTARY_PROFILE:-}" ]; then
   echo "notarize with profile $MACOS_NOTARY_PROFILE"
-  xcrun notarytool submit "$outputDirectory/teams-macos.zip" \
+  xcrun notarytool submit "$outputDirectory/$bundleZip" \
     --keychain-profile "$MACOS_NOTARY_PROFILE" \
     --wait
   xcrun stapler staple "$app"
   # Re-zip after staple so the published .app zip carries the ticket.
-  ditto -c -k --keepParent "$app" "$outputDirectory/teams-macos.zip"
+  ditto -c -k --keepParent "$app" "$outputDirectory/$bundleZip"
 fi
 
 file "$output"
 ls -la "$output" "$app/Contents/MacOS/$binary" \
-  "$outputDirectory/teams-macos.zip"
+  "$outputDirectory/$bundleZip"

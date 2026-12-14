@@ -27,8 +27,13 @@ std::unique_ptr<DesktopCapturer> new_desktop_capturer(
   webrtc::DesktopCaptureOptions webrtc_options =
       webrtc::DesktopCaptureOptions::CreateDefault();
 #if defined(WEBRTC_MAC) && !defined(WEBRTC_IOS)
+#if defined(RUSTY_TEAMS_LEGACY_MAC_CAPTURE)
+  webrtc_options.set_allow_sck_capturer(false);
+  webrtc_options.set_allow_sck_system_picker(false);
+#else
   webrtc_options.set_allow_sck_capturer(true);
   webrtc_options.set_allow_sck_system_picker(options.allow_sck_system_picker);
+#endif
 #endif /* defined(WEBRTC_MAC) && !defined(WEBRTC_IOS) */
 #ifdef _WIN64
   switch (options.source_type) {
@@ -54,12 +59,12 @@ std::unique_ptr<DesktopCapturer> new_desktop_capturer(
   webrtc_options.set_prefer_cursor_embedded(options.include_cursor);
 
   std::unique_ptr<webrtc::DesktopCapturer> capturer = nullptr;
-#if defined(WEBRTC_MAC) && !defined(WEBRTC_IOS)
+#if defined(WEBRTC_MAC) && !defined(WEBRTC_IOS) && !defined(RUSTY_TEAMS_LEGACY_MAC_CAPTURE)
   SckWindowCapturer* sck_window = nullptr;
 #endif
   switch (options.source_type) {
     case SourceType::Window:
-#if defined(WEBRTC_MAC) && !defined(WEBRTC_IOS)
+#if defined(WEBRTC_MAC) && !defined(WEBRTC_IOS) && !defined(RUSTY_TEAMS_LEGACY_MAC_CAPTURE)
       {
         auto window_capturer = CreateSckWindowCapturer(webrtc_options);
         sck_window = window_capturer.get();
@@ -83,7 +88,7 @@ std::unique_ptr<DesktopCapturer> new_desktop_capturer(
   if (!capturer) {
     return nullptr;
   }
-#if defined(WEBRTC_MAC) && !defined(WEBRTC_IOS)
+#if defined(WEBRTC_MAC) && !defined(WEBRTC_IOS) && !defined(RUSTY_TEAMS_LEGACY_MAC_CAPTURE)
   return std::make_unique<DesktopCapturer>(std::move(capturer), sck_window);
 #else
   return std::make_unique<DesktopCapturer>(std::move(capturer));
@@ -169,7 +174,7 @@ void DesktopCapturer::OnCaptureResult(
     default:
       break;
   }
-#if defined(WEBRTC_MAC) && !defined(WEBRTC_IOS)
+#if defined(WEBRTC_MAC) && !defined(WEBRTC_IOS) && !defined(RUSTY_TEAMS_LEGACY_MAC_CAPTURE)
   if (sck_window_capturer && ret_result != CaptureResult::Success) {
     switch (sck_window_capturer->last_status()) {
       case SckCaptureStatus::kStartFailed:

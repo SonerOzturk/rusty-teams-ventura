@@ -46,6 +46,7 @@ webview = { path = "crates/webview" }
 browser = { path = "crates/browser" }
 
 [patch.crates-io]
+gpui-pre-apple = { path = "vendor/gpui-pre-apple" }
 gpui-base = { path = "vendor/gpui-base" }
 gpui-component = { path = "vendor/gpui-component" }
 gpui-pre = { path = "vendor/gpui-pre" }

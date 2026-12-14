@@ -22,3 +22,6 @@ MACOSX_DEPLOYMENT_TARGET = "14.0"
 # link flags never reach the final binary.
 [target.aarch64-apple-darwin]
 rustflags = ["-C", "link-arg=-ObjC"]
+
+[target.x86_64-apple-darwin]
+rustflags = ["-C", "link-arg=-ObjC"]
