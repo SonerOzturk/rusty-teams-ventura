@@ -250,6 +250,9 @@ settings:
     teams_channels: "Ekipler ve kanallar"
     show_preview: "Mesaj önizlemesini göster"
   appearance:
+    compact_window_title: "Pencere başlığında yalnızca Teams göster"
+    compact_window_title_detail: "Yalnızca pencere başlığını değiştirir. Uygulamanın adı aynı kalır."
+    compact_window_title_error: "Pencere başlığı ayarı kaydedilemedi."
     color_scheme: "Renk düzeni"
     color_scheme_detail: "Rusty Teams’in kullanacağı renkler"
     theme: "Tema"
@@ -260,6 +263,7 @@ settings:
     theme_high_contrast: "Yüksek kontrast"
     app_icon: "Uygulama simgesi"
     app_icon_detail_windows: "Başlık çubuğunda, görev çubuğunda ve bildirim alanında görünür. Sabitlenmiş kısayollar .exe simgesini kullanmaya devam eder."
+    app_icon_detail_macos: "Başlık çubuğunda ve uygulama açıkken Dock’ta görünür."
     app_icon_detail: "Başlık çubuğunda, görev çubuğunda ve bildirim alanında görünür"
     language:
       title: "Dil"

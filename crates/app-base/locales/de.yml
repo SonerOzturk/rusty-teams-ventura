@@ -250,6 +250,9 @@ settings:
     teams_channels: Teams und Kanäle
     show_preview: Nachrichtenvorschau anzeigen
   appearance:
+    compact_window_title: "Nur Teams im Fenstertitel anzeigen"
+    compact_window_title_detail: "Ändert nur den Fenstertitel. Der Name der Anwendung bleibt gleich."
+    compact_window_title_error: "Die Fenstertitel-Einstellung konnte nicht gespeichert werden."
     color_scheme: Farbschema
     color_scheme_detail: Die Farben für Rusty Teams
     theme: Design
@@ -260,6 +263,7 @@ settings:
     theme_high_contrast: Hoher Kontrast
     app_icon: App-Symbol
     app_icon_detail_windows: "In Titelleiste, Taskleiste und Infobereich. Angeheftete Verknüpfungen behalten das Symbol der .exe"
+    app_icon_detail_macos: "Wird in der Titelleiste und bei geöffneter App auch im Dock angezeigt."
     app_icon_detail: "In Titelleiste, Taskleiste und Infobereich"
     language:
       title: Sprache

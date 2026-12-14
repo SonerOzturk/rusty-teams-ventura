@@ -78,3 +78,15 @@ Güncel Intel sürümü, Monterey 12.3 ve Ventura için **tek ZIP** olarak sunul
 Seçim bu uygulamada saklanır; Microsoft hesabınızı veya diğer Teams
 istemcilerini değiştirmez. Microsoft’un sohbet asistanı ve yazım yardımı
 kapanır; seçtiğiniz ayrı yerel yazım aracı varsa kullanılabilir.
+
+## Dock simgesi ve pencere başlığı
+
+**Ayarlar → Görünüm ve erişilebilirlik → Uygulama simgesi** bölümünden
+uygulamada zaten bulunan **Microsoft Teams** simgesini seçebilirsiniz.
+Uygulama açıkken Dock simgesi de değişir. Finder ve uygulama kapalıyken
+görünen simge, imzalı uygulama paketinden gelir ve değiştirilmez.
+
+Aynı sayfadaki **Pencere başlığında yalnızca Teams göster** seçeneği,
+ana pencerenin başlığını değiştirir. Her iki tercih yerel olarak saklanır
+ve birbirinden bağımsızdır. Uygulamanın adı, kimliği ve varsayılan
+simgesi değişmez. Bu resmî Microsoft Teams uygulaması değildir.

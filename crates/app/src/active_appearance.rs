@@ -25,6 +25,8 @@ pub fn system_theme(appearance: WindowAppearance) -> SystemTheme {
 
 pub fn install(store: &Store, cx: &mut App) {
     let settings = appearance::load(store);
+    #[cfg(all(target_os = "macos", not(test)))]
+    apply_dock_icon(settings.app_icon);
     let system = system_theme(cx.window_appearance());
     theme::set_active_scheme(settings.color_scheme.id);
     theme::set_active_shade(settings.theme.shade(system));
@@ -96,7 +98,54 @@ pub fn set_app_icon(icon: AppIcon, store: &Store, cx: &mut App) {
         ..current(cx)
     };
     store_settings(settings, store, cx);
+    #[cfg(all(target_os = "macos", not(test)))]
+    apply_dock_icon(icon);
     cx.refresh_windows();
+}
+
+/// Updates the live Dock tile without modifying the signed application bundle.
+/// AppKit discards the override on exit; `install` reapplies the saved choice.
+#[cfg(all(target_os = "macos", not(test)))]
+fn apply_dock_icon(icon: AppIcon) {
+    use std::ffi::c_void;
+
+    use objc2::rc::{Allocated, Retained, autoreleasepool};
+    use objc2::runtime::AnyObject;
+    use objc2::{MainThreadMarker, class, msg_send};
+
+    let Some(_main_thread) = MainThreadMarker::new() else {
+        log::warn!("Dock icon update must run on the main thread");
+        return;
+    };
+
+    // SAFETY: We are on AppKit's main thread. The class/selector pairs use
+    // Cocoa's documented object types; the PNG is embedded and has a static
+    // lifetime. NSData copies the bytes and NSApplication retains the image.
+    autoreleasepool(|_| unsafe {
+        let app: Retained<AnyObject> = msg_send![class!(NSApplication), sharedApplication];
+        let image: Option<Retained<AnyObject>> = if icon == AppIcon::default() {
+            // nil restores the app bundle's default icon including all resolutions.
+            None
+        } else {
+            let bytes = icon.png();
+            let data: Option<Retained<AnyObject>> = msg_send![
+                class!(NSData), dataWithBytes: bytes.as_ptr().cast::<c_void>(), length: bytes.len()
+            ];
+            let Some(data) = data else {
+                log::warn!("Could not create data for the Dock icon");
+                return;
+            };
+            let image: Allocated<AnyObject> = msg_send![class!(NSImage), alloc];
+            let decoded: Option<Retained<AnyObject>> =
+                msg_send![image, initWithData: &*data];
+            let Some(decoded) = decoded else {
+                log::warn!("Could not decode the Dock icon");
+                return;
+            };
+            Some(decoded)
+        };
+        let _: () = msg_send![&*app, setApplicationIconImage: image.as_deref()];
+    });
 }
 
 /// The dock and app grid show the `.desktop` icon; it follows the chosen app icon.

@@ -1,7 +1,9 @@
 use gpui_kit::component::{h_flex, v_flex};
 use gpui_kit::*;
 
-use super::rows::{Choice, ROW_INSET, caption, control_row, radio, select_with_width, titled};
+use super::rows::{
+    Choice, ROW_INSET, caption, control_row, radio, select_with_width, titled, toggle_row,
+};
 use crate::active_appearance;
 use crate::active_locale;
 use crate::app_state::AppState;
@@ -32,7 +34,11 @@ fn app_icon_detail() -> String {
     {
         tr("settings.appearance.app_icon_detail_windows")
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        tr("settings.appearance.app_icon_detail_macos")
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         tr("settings.appearance.app_icon_detail")
     }
@@ -112,6 +118,7 @@ pub fn render(app: &Entity<AppState>, cx: &App) -> Div {
                 language_choices,
             ),
         ))
+        .child(compact_window_title_row(app, cx))
         .child(caption(tr("settings.caption.regional_format")))
         .children(super::regional::rows(app, cx))
         .child(caption(tr("settings.caption.theme")))
@@ -137,6 +144,27 @@ pub fn render(app: &Entity<AppState>, cx: &App) -> Div {
             app_icon_detail(),
             icon_tiles,
         ))
+}
+
+fn compact_window_title_row(app: &Entity<AppState>, cx: &App) -> Stateful<Div> {
+    let app = app.clone();
+    toggle_row(
+        "settings-compact-window-title",
+        tr("settings.appearance.compact_window_title"),
+        tr("settings.appearance.compact_window_title_detail"),
+        theme::text_muted(),
+        crate::window_title::current(cx),
+    )
+    .on_click(move |_, window, cx| {
+        let compact = !crate::window_title::current(cx);
+        let store = app.read(cx).store.clone();
+        if let Err(error) = crate::window_title::set_compact(compact, &store, window, cx) {
+            log::warn!("Compact window title setting could not be saved: {error}");
+            app.update(cx, |state, cx| {
+                state.raise_notice(tr("settings.appearance.compact_window_title_error"), None, cx);
+            });
+        }
+    })
 }
 
 fn choice_group(

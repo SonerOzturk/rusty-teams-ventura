@@ -88,6 +88,9 @@ fn search_terms(section: SettingsSection) -> Vec<String> {
             tr("settings.appearance.theme"),
             tr("settings.appearance.color_scheme"),
             tr("settings.appearance.app_icon"),
+            tr("settings.appearance.compact_window_title"),
+            #[cfg(target_os = "macos")]
+            tr("settings.appearance.app_icon_detail_macos"),
         ],
         SettingsSection::Chats => vec![
             tr("settings.chats.density"),
@@ -406,6 +409,9 @@ mod tests {
         assert!(matches(SettingsSection::Calls, "calls"));
         assert!(matches(SettingsSection::Calendar, "full view"));
         assert!(!matches(SettingsSection::Appearance, "receipts"));
+        assert!(matches(SettingsSection::Appearance, "window title"));
+        #[cfg(target_os = "macos")]
+        assert!(matches(SettingsSection::Appearance, "dock"));
         assert!(matches(SettingsSection::Appearance, "  "));
         assert_eq!(first_match("noise", true), Some(SettingsSection::Devices));
         assert_eq!(first_match("claude", false), None);
@@ -444,6 +450,9 @@ mod tests {
                 "settings.appearance.theme",
                 "settings.appearance.color_scheme",
                 "settings.appearance.app_icon",
+                "settings.appearance.compact_window_title",
+                #[cfg(target_os = "macos")]
+                "settings.appearance.app_icon_detail_macos",
             ],
             SettingsSection::Chats => &[
                 "settings.chats.density",

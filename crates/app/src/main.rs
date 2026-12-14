@@ -34,6 +34,7 @@ mod video_player;
 mod views;
 mod window_corners;
 mod window_placement;
+mod window_title;
 
 pub use state::*;
 
@@ -240,7 +241,7 @@ fn main_window_options(store: &Store, cx: &App) -> WindowOptions {
     options.window_min_size = Some(min_size);
     options.app_id = Some(::store::account::scoped(LINUX_APP_ID).into_owned());
     if let Some(titlebar) = options.titlebar.as_mut() {
-        titlebar.title = Some(app_base::app_name().into());
+        titlebar.title = Some(window_title::native_title(window_title::load(store)).into());
     }
     options
 }
@@ -444,7 +445,7 @@ fn main() {
     #[cfg(windows)]
     let sign_in_title = format!(
         "{} - {}",
-        app_base::app_name(),
+        window_title::native_title(window_title::load(&store)),
         app_base::ui_locale::tr("auth.sign_in")
     );
     let user_input = user_activity::UserInput::new();
@@ -561,6 +562,7 @@ fn main() {
             #[cfg(target_os = "linux")]
             gpui_kit::component::preload_window_controls();
             active_locale::install(&store, cx);
+            window_title::install(&store, cx);
             theme::apply(cx);
             #[cfg(target_os = "macos")]
             app_menu::bind_keys(cx);

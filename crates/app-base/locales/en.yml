@@ -250,6 +250,9 @@ settings:
     teams_channels: Teams and channels
     show_preview: Show message preview
   appearance:
+    compact_window_title: "Show only Teams in the window title"
+    compact_window_title_detail: "Changes the window title only. The application name stays the same."
+    compact_window_title_error: "The window title setting could not be saved."
     color_scheme: Color scheme
     color_scheme_detail: The colors to use for Rusty Teams
     theme: Theme
@@ -260,6 +263,7 @@ settings:
     theme_high_contrast: High contrast
     app_icon: App icon
     app_icon_detail_windows: "Shown in the title bar, taskbar and tray. Pinned shortcuts keep the icon of the .exe"
+    app_icon_detail_macos: "Shown in the title bar and in the Dock while the app is open."
     app_icon_detail: "Shown in the title bar, taskbar and tray"
     language:
       title: Language
