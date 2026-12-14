@@ -48,3 +48,15 @@ Opera 142 Mac package declares macOS 13.0 as its minimum. A current, maintained
 [Firefox release supporting Intel and Monterey](https://www.firefox.com/en-US/firefox/160.0.1/system-requirements/)
 is an option for the sign-in browser; Rusty Teams login via Firefox on
 Monterey has not been verified.
+
+## Opera ile giriş
+
+Kurulu Opera (standart `Opera.app`), Rusty Teams ayarlarında **Genel → Teams
+oturum tarayıcısı** altında görünür. **Opera** seçildiğinde tercih saklanır ve
+uygulama yeniden başlar; Terminal komutu gerekmez. İşletim sisteminin
+varsayılan tarayıcısı değişmez. Otomatik seçim, desteklenen sistem
+varsayılanını izler.
+
+Güncel Opera sürümleri Monterey’i desteklemeyebilir. Monterey’de Opera
+seçeneği için o makinede çalışan bir Opera kurulumu gerekir; güncel Firefox
+Monterey’i destekleyen bir alternatiftir.

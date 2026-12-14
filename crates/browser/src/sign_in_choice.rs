@@ -261,6 +261,37 @@ mod tests {
     }
 
     #[test]
+    fn detects_opera_in_system_and_home_applications() {
+        let system = "/Applications/Opera.app/Contents/MacOS/Opera";
+        let personal = "/Users/joe/Applications/Opera.app/Contents/MacOS/Opera";
+        let zen = "/Applications/Zen.app/Contents/MacOS/zen";
+        for (present, expected_path) in [
+            (vec![system, personal, zen], system),
+            (vec![personal, zen], personal),
+        ] {
+            let found = installed_in(
+                Platform::Macos,
+                Some(Path::new("/Users/joe")),
+                &OsString::new(),
+                &|path| present.iter().any(|known| path == Path::new(known)),
+            );
+            assert_eq!(found.len(), 2);
+            assert_eq!(found[0].name, "Opera");
+            assert_eq!(found[0].engine, Engine::Chromium);
+            assert_eq!(found[0].path, PathBuf::from(expected_path));
+            assert_eq!(found[1].name, "Zen");
+        }
+        let found = installed_in(
+            Platform::Macos,
+            Some(Path::new("/Users/joe")),
+            &OsString::new(),
+            &|path| path == Path::new(zen),
+        );
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].name, "Zen");
+    }
+
+    #[test]
     fn reads_the_https_handler() {
         let handlers = json!({"LSHandlers": [
             {"LSHandlerContentType": "public.html", "LSHandlerRoleAll": "com.apple.safari"},

@@ -100,7 +100,7 @@
 <summary><b>Sign-in on Linux and macOS</b></summary>
 
 - Uses your default browser when it is Chromium- or Firefox-based, else the first one installed.
-  - Chrome, Chromium, Edge, Brave, Helium, Vivaldi, Firefox, Zen, LibreWolf, Floorp
+  - Chrome, Chromium, Edge, Brave, Helium, Vivaldi, Firefox, Zen, LibreWolf, Floorp, and Opera on macOS when that Opera version supports the installed OS
 - Settings > General > Teams session browser picks another one.
 - The browser runs headless with its own profile. It only shows a window when Teams asks you to sign in.
 - `--endpoint` connects to a Chrome you started yourself.

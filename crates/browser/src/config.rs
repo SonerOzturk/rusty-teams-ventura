@@ -34,13 +34,14 @@ pub(crate) const LINUX_CHROME_NAMES: &[&str] = &[
 const MACOS_CHROME_NAMES: [&str; 3] = ["google-chrome", "chromium", "chrome"];
 /// Chromium-based browsers in order of preference; each one gets its own profile, so the user's
 /// everyday browser stays untouched.
-pub(crate) const MACOS_CHROME_APP_PATHS: [&str; 6] = [
+pub(crate) const MACOS_CHROME_APP_PATHS: [&str; 7] = [
     "Google Chrome.app/Contents/MacOS/Google Chrome",
     "Chromium.app/Contents/MacOS/Chromium",
     "Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
     "Brave Browser.app/Contents/MacOS/Brave Browser",
     "Helium.app/Contents/MacOS/Helium",
     "Vivaldi.app/Contents/MacOS/Vivaldi",
+    "Opera.app/Contents/MacOS/Opera",
 ];
 /// Firefox-based browsers, tried only when no Chromium browser is installed.
 pub(crate) const MACOS_FIREFOX_APP_PATHS: [&str; 4] = [
