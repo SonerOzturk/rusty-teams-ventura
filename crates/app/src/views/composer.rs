@@ -57,7 +57,7 @@ use super::emoji_popup::{self, EmojiPopup};
 use super::format_toolbar::FormatButton;
 use super::fun_picker::{FunPicker, FunPickerEvent};
 use super::link_preview::ComposeLink;
-use crate::app_state::AppState;
+use crate::app_state::{AppEvent, AppState};
 use crate::emoji;
 use crate::i18n::tr;
 pub use crate::outgoing::{EditPreview, Outgoing, ReplyPreview};
@@ -269,7 +269,7 @@ pub struct Composer {
     cloud_picker: Option<(Entity<cloud_picker::CloudPicker>, Subscription)>,
     delivery_menu: bool,
     plus_menu: bool,
-    _subscriptions: [Subscription; 4],
+    _subscriptions: [Subscription; 5],
 }
 
 impl EventEmitter<ComposerEvent> for Composer {}
@@ -325,6 +325,12 @@ impl Composer {
         });
         let image_observer = cx.observe(&app, |this, _, cx| {
             if this.link_image_pending(cx) {
+                cx.notify();
+            }
+        });
+        let copilot_observer = cx.subscribe(&app, |this, _, event: &AppEvent, cx| {
+            if matches!(event, AppEvent::ChatSettings) {
+                this.sync_microsoft_copilot(cx);
                 cx.notify();
             }
         });
@@ -411,7 +417,9 @@ impl Composer {
             cloud_picker: None,
             delivery_menu: false,
             plus_menu: false,
-            _subscriptions: [subscription, observer, image_observer, picker_subscription],
+            _subscriptions: [
+                subscription, observer, image_observer, picker_subscription, copilot_observer,
+            ],
         }
     }
 

@@ -9,8 +9,18 @@ use crate::app_state::{AppEvent, AppState};
 use crate::rows::Receipt;
 use crate::runtime;
 
+const META_MICROSOFT_COPILOT: &str = "chat.microsoft_copilot";
 const META_MARKDOWN_MODE: &str = "compose.markdown_mode";
 const META_ACTIONS_ON_RIGHT_CLICK: &str = "chat.message_actions_on_right_click";
+
+/// A preference for this client only; it is not synced to Teams.
+pub fn stored_microsoft_copilot(store: &Store) -> bool {
+    store.meta(META_MICROSOFT_COPILOT).ok().flatten().as_deref() != Some("false")
+}
+
+fn save_microsoft_copilot(store: &Store, enabled: bool) -> store::Result<()> {
+    store.set_meta(META_MICROSOFT_COPILOT, if enabled { "true" } else { "false" })
+}
 
 pub fn stored_markdown_mode(store: &Store) -> bool {
     store.meta(META_MARKDOWN_MODE).ok().flatten().as_deref() == Some("true")
@@ -85,6 +95,21 @@ impl AppState {
         }
         let _ = teams_core::store_chat_settings(&self.store, &document);
         self.chat_settings = document;
+        cx.emit(AppEvent::ChatSettings);
+        cx.notify();
+    }
+
+    pub fn microsoft_copilot_enabled(&self) -> bool {
+        self.microsoft_copilot
+    }
+
+    pub fn set_microsoft_copilot(&mut self, enabled: bool, cx: &mut Context<Self>) {
+        if let Err(error) = save_microsoft_copilot(&self.store, enabled) {
+            // Apply Off immediately even if the store cannot currently be written.
+            log::warn!("Copilot setting could not be saved: {error}");
+            self.raise_notice(app_base::ui_locale::tr("settings.general.copilot_save_failed"), None, cx);
+        }
+        self.microsoft_copilot = enabled;
         cx.emit(AppEvent::ChatSettings);
         cx.notify();
     }
@@ -178,6 +203,23 @@ mod tests {
         assert!(!stored_actions_on_right_click(&store));
         store.set_meta(META_ACTIONS_ON_RIGHT_CLICK, "true").unwrap();
         assert!(stored_actions_on_right_click(&store));
+    }
+
+    #[test]
+    fn microsoft_copilot_defaults_on_and_persists_both_choices() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("local.sqlite");
+        {
+            let store = Store::open(&path).unwrap();
+            assert!(stored_microsoft_copilot(&store));
+            save_microsoft_copilot(&store, false).unwrap();
+        }
+        {
+            let store = Store::open(&path).unwrap();
+            assert!(!stored_microsoft_copilot(&store));
+            save_microsoft_copilot(&store, true).unwrap();
+        }
+        assert!(stored_microsoft_copilot(&Store::open(&path).unwrap()));
     }
 
     #[test]

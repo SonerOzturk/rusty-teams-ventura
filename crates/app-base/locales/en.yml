@@ -206,6 +206,12 @@ settings:
     confirm_quit_in_call_detail_macos: "Asks before ⌘Q, Quit in the menu bar or closing the window ends a running call"
     ask_where_to_save: Always ask where to save files
     ask_where_to_save_detail: Shows a save dialog for each file you download. Off saves to your Downloads folder
+    assistant_caption: "CHAT ASSISTANT"
+    microsoft_copilot: "Microsoft Copilot"
+    microsoft_copilot_detail: "Show Microsoft Copilot in the chat assistant and when writing messages on this device. Other writing models still work."
+    copilot_save_failed: "The Copilot setting could not be saved. Check it again next time you open the app."
+    microsoft_copilot_off: "Microsoft Copilot (off)"
+    local_writer_hint: "Rewrite messages and get help with chats using your selected writing model."
     sign_in_browser: Teams session browser
     sign_in_browser_detail: "Teams runs in its own profile of this browser, hidden after sign-in. Automatic takes your default browser if it is Chromium- or Firefox-based. Changing it restarts the app."
     sign_in_browser_automatic: Automatic

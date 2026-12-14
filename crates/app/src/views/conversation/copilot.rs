@@ -52,6 +52,7 @@ pub(super) struct CopilotPane {
 struct CopilotTurn {
     prompt: String,
     answer: CopilotAnswer,
+    microsoft_request: Option<tokio::task::AbortHandle>,
 }
 
 enum CopilotAnswer {
@@ -68,6 +69,10 @@ impl ConversationView {
         }
     }
 
+    pub(super) fn copilot_controls_available(&self, cx: &App) -> bool {
+        self.app.read(cx).microsoft_copilot_enabled() || crate::agents::local_writer(cx).is_some()
+    }
+
     pub(super) fn copilot_label(&self, cx: &App) -> String {
         let name = writer_display_name(cx);
         if self.copilot.open {
@@ -78,6 +83,9 @@ impl ConversationView {
     }
 
     pub(super) fn copilot_button(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if !self.copilot_controls_available(cx) {
+            return None;
+        }
         self.copilot_chat_id()?;
         let open = self.copilot.open;
         let local = crate::agents::local_writer(cx).is_some();
@@ -96,6 +104,9 @@ impl ConversationView {
     }
 
     pub(super) fn toggle_copilot(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.copilot_controls_available(cx) || self.copilot_chat_id().is_none() {
+            return;
+        }
         self.copilot.open = !self.copilot.open;
         if self.copilot.open && self.copilot.input.is_none() {
             let placeholder = format!("Message {}", writer_display_name(cx));
@@ -131,7 +142,23 @@ impl ConversationView {
         self.copilot.open = false;
     }
 
+    pub(super) fn sync_microsoft_copilot(&mut self, cx: &mut Context<Self>) {
+        if !self.app.read(cx).microsoft_copilot_enabled()
+            && (!self.copilot_controls_available(cx)
+                || self.copilot.turns.iter().any(|turn| turn.microsoft_request.is_some()))
+        {
+            let generation = self.copilot.generation + 1;
+            self.reset_copilot();
+            self.copilot = CopilotPane { generation, ..CopilotPane::default() };
+        }
+    }
+
     pub(super) fn reset_copilot(&mut self) {
+        for turn in &self.copilot.turns {
+            if let Some(request) = &turn.microsoft_request {
+                request.abort();
+            }
+        }
         let input = self.copilot.input.take();
         let events = self.copilot._input_events.take();
         self.copilot = CopilotPane {
@@ -146,16 +173,21 @@ impl ConversationView {
         let Some(chat_id) = self.copilot_chat_id() else {
             return;
         };
+        let writer = crate::agents::local_writer(cx);
+        if writer.is_none() && !self.app.read(cx).microsoft_copilot_enabled() {
+            return;
+        }
         let index = self.copilot.turns.len();
         let generation = self.copilot.generation;
         self.copilot.turns.push(CopilotTurn {
             prompt: prompt.clone(),
             answer: CopilotAnswer::Waiting,
+            microsoft_request: None,
         });
         self.copilot.scroll.scroll_to_bottom();
         cx.notify();
         let failed = failed_answer(&writer_display_name(cx));
-        if let Some(profile) = crate::agents::local_writer(cx) {
+        if let Some(profile) = writer {
             let state = self.app.read(cx);
             let chat = message_context::chat_title(state, &chat_id);
             let thread = message_context::recent_thread(state, &chat_id);
@@ -192,7 +224,9 @@ impl ConversationView {
             );
             return;
         };
-        let receiver = runtime::spawn(async move { engine.ask_copilot(&chat_id, &prompt).await });
+        let (receiver, request) =
+            runtime::spawn_abortable(async move { engine.ask_copilot(&chat_id, &prompt).await });
+        self.copilot.turns[index].microsoft_request = Some(request);
         cx.spawn(async move |this, cx| {
             let answer = match receiver.await {
                 Ok(Ok(text)) => Ok(text),
@@ -236,7 +270,7 @@ impl ConversationView {
     }
 
     pub(super) fn render_copilot(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        if !self.copilot.open {
+        if !self.copilot.open || !self.copilot_controls_available(cx) {
             return None;
         }
         self.copilot_chat_id()?;

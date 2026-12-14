@@ -244,6 +244,7 @@ pub struct AppState {
     pub allow_priority_messages: bool,
     pub account_sounds: Option<chatsvc::sound_settings::SoundSettings>,
     pub chat_settings: teams_core::ChatSettingsDocument,
+    pub(crate) microsoft_copilot: bool,
     pub markdown_mode: bool,
     pub actions_on_right_click: bool,
     pub demo_chat_desktop: HashMap<String, teams_core::DesktopNotifications>,
@@ -349,6 +350,7 @@ impl AppState {
         let speed_dial = crate::call::speed_dial::load(&store);
         let notifications_paused_until = crate::notify::pause::load(&store);
         let chat_settings = teams_core::stored_chat_settings(&store);
+        let microsoft_copilot = crate::chat_settings_actions::stored_microsoft_copilot(&store);
         let markdown_mode = crate::chat_settings_actions::stored_markdown_mode(&store);
         let actions_on_right_click =
             crate::chat_settings_actions::stored_actions_on_right_click(&store);
@@ -446,6 +448,7 @@ impl AppState {
             allow_priority_messages: true,
             account_sounds: None,
             chat_settings,
+            microsoft_copilot,
             markdown_mode,
             actions_on_right_click,
             demo_chat_desktop: HashMap::new(),

@@ -47,6 +47,7 @@ pub(super) struct RewritePanel {
     custom_input: Option<Entity<InputState>>,
     custom_open: bool,
     _custom_events: Option<Subscription>,
+    microsoft_request: Option<tokio::task::AbortHandle>,
 }
 
 impl RewritePanel {
@@ -77,8 +78,10 @@ enum Choice {
 impl Composer {
     fn rewrite_available(&self, cx: &App) -> bool {
         let state = self.app.read(cx);
+        let local = local_writer(cx).is_some();
         self.editing.is_none()
-            && (state.mode.demo || local_writer(cx).is_some() || state.engine.is_some())
+            && (local || state.microsoft_copilot_enabled())
+            && (state.mode.demo || local || state.engine.is_some())
             && self
                 .conversation_id
                 .as_deref()
@@ -138,6 +141,9 @@ impl Composer {
                     cx.stop_propagation();
                 })
                 .on_click(cx.listener(|this, _, _, cx| {
+                    if !this.rewrite_available(cx) {
+                        return;
+                    }
                     this.rewrite.open = !this.rewrite.open;
                     this.rewrite.adjust_menu = false;
                     cx.notify();
@@ -145,7 +151,18 @@ impl Composer {
         )
     }
 
+    pub(super) fn sync_microsoft_copilot(&mut self, cx: &mut Context<Self>) {
+        if !self.app.read(cx).microsoft_copilot_enabled()
+            && (self.rewrite.microsoft_request.is_some() || local_writer(cx).is_none())
+        {
+            self.close_rewrite();
+            self.rewrite.custom_input = None;
+            self.rewrite._custom_events = None;
+        }
+    }
+
     pub(super) fn close_rewrite(&mut self) -> bool {
+        self.abort_microsoft_rewrite();
         let was_open = self.rewrite.open;
         self.rewrite.open = false;
         self.rewrite.adjust_menu = false;
@@ -155,7 +172,17 @@ impl Composer {
         was_open
     }
 
+    fn abort_microsoft_rewrite(&mut self) {
+        if let Some(request) = self.rewrite.microsoft_request.take() {
+            request.abort();
+        }
+    }
+
     fn request_rewrite(&mut self, action: ComposeAction, cx: &mut Context<Self>) {
+        if !self.rewrite_available(cx) {
+            return;
+        }
+        self.abort_microsoft_rewrite();
         self.rewrite.adjust_menu = false;
         self.rewrite.generation += 1;
         let generation = self.rewrite.generation;
@@ -214,7 +241,11 @@ impl Composer {
             return;
         }
         let receiver = (!demo).then_some(engine).flatten().map(|engine| {
-            runtime::spawn(async move { engine.rewrite_draft(&chat_id, &user_html, action).await })
+            let (receiver, request) = runtime::spawn_abortable(async move {
+                engine.rewrite_draft(&chat_id, &user_html, action).await
+            });
+            self.rewrite.microsoft_request = Some(request);
+            receiver
         });
         let demo_answer = demo_rewrite(&draft.plain_text());
         cx.spawn(async move |this, cx| {
@@ -247,6 +278,9 @@ impl Composer {
     }
 
     fn replace_with_rewrite(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.rewrite_available(cx) {
+            return;
+        }
         let Some(RewriteAnswer::Ready(draft)) =
             self.rewrite.result.as_ref().map(|result| &result.answer)
         else {
@@ -267,6 +301,9 @@ impl Composer {
     }
 
     fn open_custom(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.rewrite_available(cx) {
+            return;
+        }
         self.rewrite.adjust_menu = false;
         self.rewrite.custom_open = true;
         if self.rewrite.custom_input.is_none() {

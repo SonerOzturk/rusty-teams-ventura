@@ -60,3 +60,20 @@ varsayılanını izler.
 Güncel Opera sürümleri Monterey’i desteklemeyebilir. Monterey’de Opera
 seçeneği için o makinede çalışan bir Opera kurulumu gerekir; güncel Firefox
 Monterey’i destekleyen bir alternatiftir.
+
+## Touch Bar kullanan Mac’lerde pencere kapanışı
+
+Intel paketleri, GPUI’nin kullanmakta olduğu AccessKit macOS 0.26.3’e
+[upstream gözlemci temizleme düzeltmesini](https://github.com/AccessKit/accesskit/pull/835)
+uygular. VoiceOver veya sistemin Touch Bar ayarlarını kapatmak gerekmez.
+Kapanış regresyon testi Intel macOS için derlendi; fiziksel Mac’te çalıştırılmadı.
+
+Intel paketini güncellemek için [bu deponun Releases sayfasını](https://github.com/SonerOzturk/rusty-teams-ventura/releases)
+kullanın ve macOS sürümünüze uygun ZIP’i seçin.
+
+## Microsoft Copilot’u kapatma
+
+**Ayarlar → Genel → Sohbet asistanı → Microsoft Copilot** anahtarını kapatın.
+Seçim bu uygulamada saklanır; Microsoft hesabınızı veya diğer Teams
+istemcilerini değiştirmez. Microsoft’un sohbet asistanı ve yazım yardımı
+kapanır; seçtiğiniz ayrı yerel yazım aracı varsa kullanılabilir.

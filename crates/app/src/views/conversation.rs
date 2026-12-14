@@ -1082,7 +1082,11 @@ impl ConversationView {
             | AppEvent::Call => {}
             AppEvent::Refresh | AppEvent::LiveMeeting => cx.notify(),
             AppEvent::Saved => cx.notify(),
-            AppEvent::Translation | AppEvent::ChatSettings => self.rebuild(false, cx),
+            AppEvent::Translation => self.rebuild(false, cx),
+            AppEvent::ChatSettings => {
+                self.sync_microsoft_copilot(cx);
+                self.rebuild(false, cx);
+            }
             AppEvent::Pins(conversation_id) => self.on_pins_changed(conversation_id, cx),
             AppEvent::Typing => cx.notify(),
             AppEvent::Scheduled => self.rebuild(false, cx),

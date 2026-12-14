@@ -15,6 +15,7 @@ use super::settings_controls::{
     Choice, MenuEntry, PAGE_PADDING, dropdown, link_dropdown, section_header,
 };
 use super::settings_forms::resume_toggle;
+use crate::app_state::AppHandle;
 use crate::i18n::{tr, tr_args};
 use crate::runtime;
 use crate::theme;
@@ -445,6 +446,9 @@ impl AgentsSettings {
     }
 
     pub(super) fn set_write_with(&mut self, agent_id: String, cx: &mut Context<Self>) {
+        if agent_id.is_empty() && !microsoft_copilot_enabled(cx) {
+            return;
+        }
         self.runs.update(cx, |runs, cx| {
             runs.update_settings(|settings| settings.write_with = agent_id, cx)
         });
@@ -671,28 +675,38 @@ fn agent_presets() -> [Preset; 9] {
     ]
 }
 
-fn write_with_label(settings: &agents::AgentSettings) -> String {
-    if settings.write_with.is_empty() {
-        return "Microsoft Copilot".to_owned();
-    }
+fn microsoft_copilot_enabled(cx: &App) -> bool {
+    cx.try_global::<AppHandle>()
+        .is_none_or(|handle| handle.0.read(cx).microsoft_copilot_enabled())
+}
+
+fn write_with_label(settings: &agents::AgentSettings, copilot_enabled: bool) -> String {
     settings
-        .agents
-        .iter()
-        .find(|agent| agent.id == settings.write_with && agent.is_chat())
+        .write_with_profile()
         .map(|agent| agent.name.clone())
-        .unwrap_or_else(|| "Microsoft Copilot".to_owned())
+        .unwrap_or_else(|| {
+            tr(if copilot_enabled {
+                "settings.general.microsoft_copilot"
+            } else {
+                "settings.general.microsoft_copilot_off"
+            })
+        })
 }
 
 fn write_with_entries(
     settings: &agents::AgentSettings,
     this: &Entity<AgentsSettings>,
+    copilot_enabled: bool,
 ) -> Vec<MenuEntry> {
-    let mut entries = vec![write_with_entry(
-        this,
-        "Microsoft Copilot",
-        "",
-        settings.write_with.is_empty(),
-    )];
+    let mut entries = Vec::new();
+    if copilot_enabled {
+        entries.push(write_with_entry(
+            this,
+            &tr("settings.general.microsoft_copilot"),
+            "",
+            settings.write_with_profile().is_none(),
+        ));
+    }
     for agent in settings.agents.iter().filter(|agent| agent.is_chat()) {
         entries.push(write_with_entry(
             this,
@@ -895,8 +909,14 @@ impl AgentsSettings {
                     ),
             )
         });
-        let write_entries = write_with_entries(&settings, &this);
-        let write_label = write_with_label(&settings);
+        let copilot_enabled = microsoft_copilot_enabled(cx);
+        let write_entries = write_with_entries(&settings, &this, copilot_enabled);
+        let write_label = write_with_label(&settings, copilot_enabled);
+        let write_control = if write_entries.is_empty() {
+            div().text_size(px(12.)).child(write_label).into_any_element()
+        } else {
+            dropdown("write-with", write_label, write_entries).into_any_element()
+        };
         let rescan = this.clone();
         let found_rows = found.iter().enumerate().map(|(index, hit)| {
             let (this, profile) = (this.clone(), hit.profile.clone());
@@ -971,9 +991,13 @@ impl AgentsSettings {
                         div()
                             .text_size(px(12.))
                             .text_color(theme::text_muted())
-                            .child(tr("agents.settings.rewrite_hint")),
+                            .child(tr(if copilot_enabled {
+                                "agents.settings.rewrite_hint"
+                            } else {
+                                "settings.general.local_writer_hint"
+                            })),
                     )
-                    .child(dropdown("write-with", write_label, write_entries)),
+                    .child(write_control),
             )
             .child(resume_toggle(settings.resume_interrupted_runs, this))
             .child(

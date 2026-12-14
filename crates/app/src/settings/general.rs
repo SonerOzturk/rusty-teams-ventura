@@ -104,6 +104,25 @@ pub fn render(center: &Entity<NotificationCenter>, app: &Entity<AppState>, cx: &
         ))
         .child(caption(tr("settings.caption.translation")))
         .children(translation_rows(app, cx))
+        .child(caption(tr("settings.general.assistant_caption")))
+        .child(microsoft_copilot_row(app, cx))
+}
+
+fn microsoft_copilot_row(app: &Entity<AppState>, cx: &App) -> Stateful<Div> {
+    let enabled = app.read(cx).microsoft_copilot_enabled();
+    let app = app.clone();
+    toggle_row(
+        "settings-microsoft-copilot",
+        tr("settings.general.microsoft_copilot"),
+        tr("settings.general.microsoft_copilot_detail"),
+        theme::text_muted(),
+        enabled,
+    )
+    .on_click(move |_, _, cx| {
+        app.update(cx, |state, cx| {
+            state.set_microsoft_copilot(!state.microsoft_copilot_enabled(), cx);
+        })
+    })
 }
 
 fn settings_toggle(
