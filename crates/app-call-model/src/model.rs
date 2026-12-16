@@ -633,6 +633,10 @@ impl CallModel {
         None
     }
 
+    pub fn can_use_live_captions(&self) -> bool {
+        self.kind != CallKind::Test && self.is_active()
+    }
+
     pub fn captions_on(&self) -> bool {
         matches!(self.captions, CaptionState::Starting | CaptionState::On)
     }

@@ -64,7 +64,7 @@ impl AppState {
         let Some(call) = self
             .call
             .as_mut()
-            .filter(|call| call.model.kind == CallKind::Meeting)
+            .filter(|call| call.model.can_use_live_captions())
         else {
             return;
         };
@@ -92,7 +92,7 @@ impl AppState {
         let Some(call) = self
             .call
             .as_mut()
-            .filter(|call| call.model.is_active() && call.model.kind == CallKind::Meeting)
+            .filter(|call| call.model.can_use_live_captions())
         else {
             return;
         };

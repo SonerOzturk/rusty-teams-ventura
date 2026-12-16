@@ -21,6 +21,8 @@ jobs:
         run: bash scripts/build-macos.sh crates/app teams
       - name: Test meeting URL normalization
         run: cargo test --release --locked -p app --target x86_64-apple-darwin mac_links::tests
+      - name: Test caption actions across call types
+        run: cargo test --release --locked -p app-state --target x86_64-apple-darwin captions_toggle_in_meetings_and_people_calls
       - name: Check bundle URL scheme and architecture
         run: |
           app="target/x86_64-apple-darwin/release/Rusty Teams.app"

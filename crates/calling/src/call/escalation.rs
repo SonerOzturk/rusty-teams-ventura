@@ -125,7 +125,7 @@ pub(super) async fn start_escalation(
     let url = acceptance_links
         .get("mediaRenegotiation")
         .ok_or_else(|| Error::Signaling("acceptance without a mediaRenegotiation link".into()))?;
-    let session = open_peer(factory, grant, &options.relay_host, false)?;
+    let session = open_peer(factory, grant, &options.relay_host, options.data_channel)?;
     let media = create_offer(&session.peer, factory, track, Layout::Conference, None).await?;
     let body = renegotiation_body(
         &remote.participant,
@@ -207,7 +207,10 @@ pub(super) async fn answer_on_new_peer(
     camera: Option<&RtcVideoTrack>,
     share: Option<&RtcVideoTrack>,
 ) -> Result<(PeerSession, AnsweredMedia)> {
-    let session = open_peer(factory, grant, &options.relay_host, false)?;
+    let session = open_peer(
+        factory, grant, &options.relay_host,
+        options.data_channel && super::setup::offers_caption_data(teams_offer),
+    )?;
     // Keep every video mid from the mixer offer (camera, gallery, share).
     // Reject would stop them and leave set_track InvalidState after the new
     // peer replaces the old one. When the camera is already on, answer sendrecv

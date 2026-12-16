@@ -510,7 +510,7 @@ fn more_menu(
         crate::call::CallKind::Direct => one_to_one_items(popup, window, cx, app, model),
         _ => record_items(popup, window, cx, app, model),
     };
-    incoming_video_item(popup, app, model)
+    incoming_video_item(caption_items(popup, app, model), app, model)
 }
 
 fn incoming_video_item(popup: PopupMenu, app: &Entity<AppState>, model: &CallModel) -> PopupMenu {
@@ -559,8 +559,7 @@ fn meeting_items(
     app: &Entity<AppState>,
     model: &CallModel,
 ) -> PopupMenu {
-    let (mute_app, captions_app, board_app) = (app.clone(), app.clone(), app.clone());
-    let captions_on = model.captions_on();
+    let (mute_app, board_app) = (app.clone(), app.clone());
     if model.organizes_meeting() {
         popup = popup.item(
             PopupMenuItem::new("Mute all")
@@ -578,6 +577,12 @@ fn meeting_items(
                 }),
         );
     }
+    popup
+}
+
+fn caption_items(popup: PopupMenu, app: &Entity<AppState>, model: &CallModel) -> PopupMenu {
+    let captions_app = app.clone();
+    let captions_on = model.captions_on();
     let popup = popup.item(
         PopupMenuItem::new(if captions_on {
             "Turn off live captions"

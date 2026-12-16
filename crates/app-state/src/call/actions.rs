@@ -1194,7 +1194,7 @@ impl AppState {
         let Some(call) = self
             .call
             .as_ref()
-            .filter(|call| call.model.is_active() && call.model.kind == CallKind::Meeting)
+            .filter(|call| call.model.can_use_live_captions())
         else {
             return;
         };
@@ -2548,25 +2548,27 @@ mod tests {
     }
 
     #[gpui_kit::test]
-    fn captions_toggle_between_on_and_off_and_only_in_meetings(cx: &mut TestAppContext) {
-        let (app, mut control) = app_with_commands(cx, live_meeting(false), None);
-        cx.update(|cx| {
-            app.update(cx, |state, cx| {
-                state.toggle_call_captions(cx);
-                state.apply_call_update(7, CallUpdate::Captions(calling::CaptionState::On), cx);
-                state.toggle_call_captions(cx);
-            })
-        });
-        assert_eq!(
-            control.try_recv_command(),
-            Some(CallCommand::SetCaptions(true))
+    fn captions_toggle_in_meetings_and_people_calls(cx: &mut TestAppContext) {
+        let mut group = CallModel::people(
+            "Group",
+            &[("8:orgid:a".into(), "Ana".into()), ("8:orgid:b".into(), "Bo".into())],
         );
-        assert_eq!(
-            control.try_recv_command(),
-            Some(CallCommand::SetCaptions(false))
-        );
-        let app = app_with_call(cx);
+        group.apply(CallUpdate::State(CallState::Connected { since: Instant::now() }));
+        for model in [live_meeting(false), live_one_to_one(), group] {
+            let (app, mut control) = app_with_commands(cx, model, None);
+            cx.update(|cx| {
+                app.update(cx, |state, cx| {
+                    state.toggle_call_captions(cx);
+                    state.apply_call_update(7, CallUpdate::Captions(calling::CaptionState::On), cx);
+                    state.toggle_call_captions(cx);
+                })
+            });
+            assert_eq!(control.try_recv_command(), Some(CallCommand::SetCaptions(true)));
+            assert_eq!(control.try_recv_command(), Some(CallCommand::SetCaptions(false)));
+        }
+        let (app, mut control) = app_with_commands(cx, CallModel::test(), None);
         cx.update(|cx| app.update(cx, |state, cx| state.toggle_call_captions(cx)));
+        assert_eq!(control.try_recv_command(), None);
     }
 
     #[gpui_kit::test]

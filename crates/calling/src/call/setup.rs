@@ -114,6 +114,12 @@ pub(super) struct DriveState {
     pub(super) echo_add_pending: bool,
 }
 
+pub(super) fn offers_caption_data(sdp: &str) -> bool {
+    sdp.lines().any(|line| {
+        line.starts_with("m=x-data ") || line.starts_with("m=application ")
+    })
+}
+
 #[allow(clippy::too_many_arguments, unused_mut)]
 pub(super) async fn prepare(
     inner: &Inner,
@@ -262,8 +268,13 @@ pub(super) async fn prepare(
     control.send(CallUpdate::SharePicker(current_share_picker()));
     refresh_share_sources(control.updates(), options.video, false);
 
-    let wants_data_channel =
-        options.data_channel && spec.as_ref().is_some_and(CallSpec::is_meeting);
+    // Offer the existing captions data transport for outgoing people calls as well.
+    // On incoming calls, only negotiate data if the remote offer advertises it.
+    let wants_data_channel = options.data_channel
+        && (spec.as_ref().is_some_and(|spec| !matches!(spec, CallSpec::Echo))
+            || incoming_media.as_ref().is_some_and(|(_, attached)| {
+                attached.offer_sdp.as_deref().is_some_and(offers_caption_data)
+            }));
     let mut current = open_peer(&factory, &grant, &options.relay_host, wants_data_channel)?;
     live.peers.push(current.peer.clone());
 
@@ -292,14 +303,17 @@ pub(super) async fn prepare(
         }
         _ => incoming_media
             .as_ref()
-            .filter(|(notification, _)| !notification.is_multi_party)
             .and_then(|(notification, _)| {
                 notification
                     .thread_id
                     .clone()
                     .filter(|thread| *thread != notification.caller.mri)
                     .or_else(|| {
-                        one_to_one_thread(&inner.identity.object_id, &notification.caller.mri)
+                        if notification.is_multi_party {
+                            None
+                        } else {
+                            one_to_one_thread(&inner.identity.object_id, &notification.caller.mri)
+                        }
                     })
             }),
     };
