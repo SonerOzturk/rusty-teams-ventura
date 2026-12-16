@@ -193,6 +193,13 @@ settings:
     connected: "Google Calendar connected (%{email})."
     picker_connect_hint: Connect Google in Settings › Calendar
   general:
+    unsupported_teams_link: "Only Teams meeting links are supported."
+    default_teams: Teams meeting links
+    default_teams_detail: "Open Teams app links in Rusty Teams; normal web links keep their browser."
+    default_teams_button: Make default
+    default_teams_success: Rusty Teams is now the default Teams link handler.
+    default_teams_error: "Could not change the default handler. Install Rusty Teams in Applications and try again."
+    default_teams_demo: Default handler is not changed in demo mode.
     auto_start: Auto-start Teams
     open_in_background: Open application in background
     reopen_last_view: "Reopen where you left off"

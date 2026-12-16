@@ -23,6 +23,8 @@ mod linux_park;
 mod linux_update;
 #[cfg(any(target_os = "macos", test))]
 mod mac_terminate;
+#[cfg(any(target_os = "macos", test))]
+mod mac_links;
 mod main_window;
 mod mermaid;
 pub mod notify;
@@ -524,6 +526,9 @@ fn main() {
         cx.spawn(async |cx| cx.update(main_window::show)).detach();
     });
 
+    #[cfg(target_os = "macos")]
+    application.on_open_urls(mac_links::receive);
+
     // The Dock menu's Quit, a `quit` Apple Event and log out ask or hang up like Cmd+Q.
     #[cfg(target_os = "macos")]
     mac_terminate::install();
@@ -650,6 +655,8 @@ fn main() {
                 cx,
             )
             .expect("failed to open window");
+            #[cfg(target_os = "macos")]
+            mac_links::start(cx);
             cx.on_window_closed(|cx, closed| {
                 if main_window::note_closed(closed, cx) {
                     cx.quit();

@@ -104,6 +104,17 @@ cat > "$app/Contents/Info.plist" <<PLIST
     <string>$binary</string>
     <key>CFBundleIconFile</key>
     <string>icon</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>org.rusty-teams.meeting</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>CFBundleURLSchemes</key>
+            <array><string>msteams</string></array>
+        </dict>
+    </array>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

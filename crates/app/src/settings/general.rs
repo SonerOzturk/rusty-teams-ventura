@@ -88,6 +88,7 @@ pub fn render(center: &Entity<NotificationCenter>, app: &Entity<AppState>, cx: &
         .child(confirm_quit_row(app, cx))
         .child(ask_where_row(app, cx))
         .children(external_browser_rows(app, cx))
+        .children(default_teams_rows(app))
         .children(install_rows(cx))
         .children(update_rows(cx))
         .child(caption(tr("settings.caption.compose_box")))
@@ -106,6 +107,38 @@ pub fn render(center: &Entity<NotificationCenter>, app: &Entity<AppState>, cx: &
         .children(translation_rows(app, cx))
         .child(caption(tr("settings.general.assistant_caption")))
         .child(microsoft_copilot_row(app, cx))
+}
+
+fn default_teams_rows(app: &Entity<AppState>) -> Vec<AnyElement> {
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = app;
+        Vec::new()
+    }
+    #[cfg(target_os = "macos")]
+    {
+        use super::rows::text_button;
+        let app = app.clone();
+        vec![control_row(
+            tr("settings.general.default_teams"),
+            tr("settings.general.default_teams_detail"),
+            text_button("settings-default-teams", tr("settings.general.default_teams_button"))
+                .on_click(move |_, _, cx| {
+                    let demo = app.read(cx).mode.demo;
+                    let result = !demo && crate::mac_links::make_default();
+                    app.update(cx, |state, cx| {
+                        let key = if demo {
+                            "settings.general.default_teams_demo"
+                        } else if result {
+                            "settings.general.default_teams_success"
+                        } else {
+                            "settings.general.default_teams_error"
+                        };
+                        state.raise_notice(tr(key), None, cx);
+                    });
+                }),
+        ).into_any_element()]
+    }
 }
 
 fn microsoft_copilot_row(app: &Entity<AppState>, cx: &App) -> Stateful<Div> {

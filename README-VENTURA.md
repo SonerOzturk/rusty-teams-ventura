@@ -90,3 +90,52 @@ Aynı sayfadaki **Pencere başlığında yalnızca Teams göster** seçeneği,
 ana pencerenin başlığını değiştirir. Her iki tercih yerel olarak saklanır
 ve birbirinden bağımsızdır. Uygulamanın adı, kimliği ve varsayılan
 simgesi değişmez. Bu resmî Microsoft Teams uygulaması değildir.
+
+
+## Teams toplantı bağlantılarını Rusty Teams'te açma (URL RC)
+
+1. Yeni Intel aday paketindeki **Rusty Teams.app** dosyasını Uygulamalar'a taşıyın.
+2. **Ayarlar → Genel → Varsayılan Teams uygulaması yap** seçeneğini kullanın.
+3. Teams web sayfası masaüstü uygulamasını açmayı istediğinde Rusty Teams açılır.
+   Toplantı önizlemesi gelir; katılmak için kullanıcı onayı gerekir.
+4. Doğrudan HTTPS olayını test etmek için Terminal'de (sahte toplantı kodu):
+   ```sh
+   open -a "/Applications/Rusty Teams.app" "https://teams.microsoft.com/meet/123456789012?p=demo"
+   ```
+   msteams protokolünü test etmek için:
+   ```sh
+   open "msteams://teams.microsoft.com/meet/123456789012?p=demo"
+   ```
+
+Yalnız toplantı bağlantıları desteklenir; sohbet/kanal protokol bağlantıları
+henüz yönlendirilmez. İlk giriş sırasında bağlantı bellekte bekletilir;
+hesap değişimi/yeniden başlatma olursa tekrar tıklamak gerekir.
+
+### İsteğe bağlı: Outlook HTTPS bağlantılarını otomatik yönlendirme
+
+macOS uygulama bazında HTTPS alan adı atamaya izin vermez. Ayrı bir
+**Rusty Teams Link Router** yardımcı uygulaması yalnızca sistemden gelen
+Teams toplantı HTTPS bağlantılarını Rusty Teams'e iletir; diğer bağlantıları
+seçtiğiniz tarayıcıya olduğu gibi verir.
+
+- Actions aday derlemesindeki `Rusty-Teams-Link-Router-Intel` arşivini açın,
+  yardımcı uygulamayı Uygulamalar'a taşıyın ve çalıştırın.
+- Normal tarayıcınızı (örneğin Firefox) seçin.
+- Ventura Sistem Ayarları → Masaüstü ve Dock → Varsayılan web tarayıcısı
+  listesinde Rusty Teams Link Router'ı seçin. Listeye gelmiyorsa uygulamayı
+  Finder'dan bir kez açın.
+- Geri almak için aynı sistem ayarından önceki tarayıcıyı seçin.
+- Tarayıcının kendi sekmesinde açılan bağlantılar varsayılan tarayıcı
+  aracısına ulaşmayabilir; Teams sayfasındaki masaüstü uygulamasını aç
+  seçeneği msteams protokolünü kullanır.
+
+Router hiçbir URL'yi diske yazmaz ve ağ üzerinden göndermez. Normal tarayıcı
+yolu yerelde saklanır. Router ve ana uygulama ad-hoc imzalanan adaylardır;
+gerçek Ventura testi ayrıca yapılmalıdır.
+
+### Aday paket CI
+
+[Actions](https://github.com/SonerOzturk/rusty-teams-ventura/actions/workflows/ventura-intel.yml)
+Intel runner'da macOS 13.0 hedefiyle derler, URL normalizasyon testlerini
+çalıştırır, bundle protokolü ve mimarisini kontrol eder. Bu işlem bir
+Ventura cihazında canlı görüşme testi yerine geçmez.

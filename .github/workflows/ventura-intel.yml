@@ -1,0 +1,43 @@
+name: Intel Ventura candidate
+on:
+  push:
+    branches: [ventura-intel]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  intel:
+    runs-on: macos-15-intel
+    timeout-minutes: 120
+    env:
+      MACOS_ARCH: x86_64
+      MACOSX_DEPLOYMENT_TARGET: "13.0"
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin
+      - name: Build and sign Intel app
+        run: bash scripts/build-macos.sh crates/app teams
+      - name: Test meeting URL normalization
+        run: cargo test --release --locked -p app --target x86_64-apple-darwin mac_links::tests
+      - name: Check bundle URL scheme and architecture
+        run: |
+          app="target/x86_64-apple-darwin/release/Rusty Teams.app"
+          test "$(lipo -archs "$app/Contents/MacOS/teams")" = x86_64
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleURLTypes:0:CFBundleURLSchemes:0' "$app/Contents/Info.plist")" = msteams
+          codesign --verify --deep --strict "$app"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Rusty-Teams-Intel-Ventura-URL-RC
+          path: target/x86_64-apple-darwin/release/teams-macos-intel.zip
+  router:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build and unit-test optional HTTPS router
+        run: bash scripts/macos/build-link-router.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Rusty-Teams-Link-Router-Intel
+          path: target/link-router/teams-link-router-intel.zip

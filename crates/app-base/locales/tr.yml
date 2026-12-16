@@ -193,6 +193,13 @@ settings:
     connected: "Google Takvim bağlandı (%{email})."
     picker_connect_hint: "Ayarlar › Takvim bölümünden Google’ı bağlayın"
   general:
+    unsupported_teams_link: "Yalnızca Teams toplantı bağlantıları desteklenir."
+    default_teams: Teams toplantı bağlantıları
+    default_teams_detail: "Teams uygulama bağlantılarını Rusty Teams’te aç; normal web bağlantıları tarayıcıda kalır."
+    default_teams_button: Varsayılan Teams uygulaması yap
+    default_teams_success: Rusty Teams artık varsayılan Teams bağlantı uygulaması.
+    default_teams_error: "Varsayılan uygulama değiştirilemedi. Rusty Teams’i Uygulamalar’a taşıyıp tekrar deneyin."
+    default_teams_demo: Demo modunda varsayılan uygulama değiştirilmez.
     auto_start: "Teams’i otomatik başlat"
     open_in_background: "Uygulamayı arka planda aç"
     reopen_last_view: "Kaldığınız yerden devam edin"
